@@ -385,10 +385,10 @@ def _save_assessment_to_records(
             (m["content"] for m in conversation if m.get("role") == "user"), "Symptom consultation"
         )
         title = f"AI Consultation: {first_user_msg[:60]}"
-        content_text = "\n".join(
-            f"{m['role'].upper()}: {m['content']}"
+        content_text = "\n\n".join(
+            f"{m['role'].upper()}: {m['content'].strip()}"
             for m in conversation
-            if m.get("role") in ("user", "assistant")
+            if m.get("role") in ("user", "assistant") and str(m.get("content", "")).strip()
         )
         save_health_record(
             user_id=user_id,
