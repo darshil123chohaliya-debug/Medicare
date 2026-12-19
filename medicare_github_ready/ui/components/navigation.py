@@ -113,15 +113,15 @@ def render_sidebar() -> str:
             active_unauth = PAGES_UNAUTH.get(selected_unauth, "login")
             st.session_state["medicare_unauth_page"] = active_unauth
 
-            st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
-            if st.button("⚡ 1-Click Sign In", key="sidebar_quick_login_btn", use_container_width=True, help="Instant sign in to view all project pages"):
-                from auth.authentication import login, register
-                ok, err = login("darshil", "123456")
-                if not ok:
-                    register("darshil", "darshil@medicare.local", "123456", "Darshil")
-                    ok, err = login("darshil", "123456")
-                if ok:
-                    st.session_state["medicare_active_page"] = "dashboard"
-                    st.rerun()
+            from auth.authentication import get_last_logged_in_user, quick_relogin
+            last_user = get_last_logged_in_user()
+            if last_user:
+                st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
+                last_uname = last_user.get("username", "User")
+                if st.button(f"⚡ 1-Click Sign In ({last_uname})", key="sidebar_quick_login_btn", use_container_width=True, help="Quickly sign back into your account"):
+                    ok, _ = quick_relogin()
+                    if ok:
+                        st.session_state["medicare_active_page"] = "dashboard"
+                        st.rerun()
 
             return active_unauth

@@ -5,7 +5,7 @@ Preserves existing SQLite user accounts, password hashing, and authentication lo
 """
 
 import streamlit as st
-from auth.authentication import login, register
+from auth.authentication import login, register, get_last_logged_in_user, quick_relogin
 
 
 def render_login_page() -> None:
@@ -41,25 +41,23 @@ def render_login_page() -> None:
             else:
                 st.error(f"❌ {err}")
 
-        # Quick 1-Click Access for Instant Navigation
-        st.markdown("<div style='text-align: center; margin: 1rem 0; color: var(--text-muted); font-size: 0.85rem;'>— OR QUICK ACCESS —</div>", unsafe_allow_html=True)
-        if st.button("⚡ 1-Click Sign In (darshil)", key="btn_quick_signin_darshil", use_container_width=True, type="secondary"):
-            ok, err = login("darshil", "123456")
-            if not ok:
-                # Auto-create demo account on fresh cloud deployments
-                register("darshil", "darshil@medicare.local", "123456", "Darshil")
-                ok, err = login("darshil", "123456")
-            if ok:
-                st.session_state["medicare_active_page"] = "dashboard"
-                st.rerun()
-            else:
-                st.error(f"❌ {err}")
+        # Quick 1-Click Access — ONLY shown if this user already logged in once before
+        last_user = get_last_logged_in_user()
+        if last_user:
+            last_uname = last_user.get("username", "User")
+            st.markdown("<div style='text-align: center; margin: 1rem 0; color: var(--text-muted); font-size: 0.85rem;'>— OR QUICK ACCESS —</div>", unsafe_allow_html=True)
+            if st.button(f"⚡ 1-Click Sign In ({last_uname})", key="btn_quick_signin_last_user", use_container_width=True, type="secondary"):
+                ok, err = quick_relogin()
+                if ok:
+                    st.session_state["medicare_active_page"] = "dashboard"
+                    st.rerun()
+                else:
+                    st.error(f"❌ {err}")
 
-        st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
         st.markdown(
             """
             <div style="text-align: center; color: var(--text-muted); font-size: 0.88rem;">
-                Default Credentials: <code>darshil</code> / <code>123456</code><br/>
                 New to MEDICARE? Select <strong>📝 Register</strong> in the sidebar.
             </div>
             """,

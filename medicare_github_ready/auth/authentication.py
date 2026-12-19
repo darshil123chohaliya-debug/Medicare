@@ -14,10 +14,12 @@ from database.db_manager import (
 
 
 # ── Session Keys ──────────────────────────────────────────────────────────────
-_KEY_LOGGED_IN = "medicare_logged_in"
-_KEY_USER_ID   = "medicare_user_id"
-_KEY_USERNAME  = "medicare_username"
-_KEY_FULL_NAME = "medicare_full_name"
+_KEY_LOGGED_IN     = "medicare_logged_in"
+_KEY_USER_ID       = "medicare_user_id"
+_KEY_USERNAME      = "medicare_username"
+_KEY_FULL_NAME     = "medicare_full_name"
+_KEY_LAST_USER_ID  = "medicare_last_user_id"
+_KEY_LAST_USERNAME = "medicare_last_username"
 
 
 def init_session() -> None:
@@ -41,6 +43,14 @@ def get_current_user() -> dict | None:
     return get_user_by_id(uid) if uid else None
 
 
+def get_last_logged_in_user() -> dict | None:
+    """Return the previously authenticated user for this browser session, if any."""
+    last_uid = st.session_state.get(_KEY_LAST_USER_ID)
+    if not last_uid:
+        return None
+    return get_user_by_id(last_uid)
+
+
 def login(username: str, password: str) -> tuple[bool, str]:
     """
     Attempt login.
@@ -51,6 +61,20 @@ def login(username: str, password: str) -> tuple[bool, str]:
     user = verify_user(username.strip(), password)
     if user is None:
         return False, "Invalid username or password."
+    st.session_state[_KEY_LOGGED_IN]     = True
+    st.session_state[_KEY_USER_ID]       = user["id"]
+    st.session_state[_KEY_USERNAME]      = user["username"]
+    st.session_state[_KEY_FULL_NAME]     = user.get("full_name", user["username"])
+    st.session_state[_KEY_LAST_USER_ID]  = user["id"]
+    st.session_state[_KEY_LAST_USERNAME] = user["username"]
+    return True, ""
+
+
+def quick_relogin() -> tuple[bool, str]:
+    """Re-authenticate the user who already logged in during this session."""
+    user = get_last_logged_in_user()
+    if user is None:
+        return False, "No previous login found in this session."
     st.session_state[_KEY_LOGGED_IN] = True
     st.session_state[_KEY_USER_ID]   = user["id"]
     st.session_state[_KEY_USERNAME]  = user["username"]
