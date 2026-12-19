@@ -44,9 +44,35 @@ html, body, [class*="css"] {
     color: var(--text-primary);
 }
 
-/* Base app container */
-.stApp {
+/* Base app container (ensures dark theme even when deployed from a subfolder) */
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stAppViewContainer"] > .main {
     background-color: var(--deep-navy) !important;
+    color: var(--text-primary) !important;
+}
+
+.stApp p,
+.stApp li,
+.stApp label,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4,
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] span,
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] h1,
+[data-testid="stMarkdownContainer"] h2,
+[data-testid="stMarkdownContainer"] h3,
+[data-testid="stMarkdownContainer"] h4 {
+    color: var(--text-primary) !important;
+}
+
+.stApp [data-testid="stCaptionContainer"] p,
+.stApp small {
+    color: var(--text-muted) !important;
 }
 
 .main .block-container {
@@ -86,13 +112,13 @@ html, body, [class*="css"] {
     font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: var(--white);
+    color: var(--white) !important;
     margin: 0;
 }
 
 .brand-text-tagline {
     font-size: 0.8rem;
-    color: var(--soft-cyan);
+    color: var(--soft-cyan) !important;
     font-weight: 400;
     margin: 0;
 }
@@ -463,11 +489,23 @@ html, body, [class*="css"] {
     color: var(--soft-cyan);
 }
 
-/* Streamlit Button Styling */
-.stButton > button {
+/* Streamlit Button Styling (high specificity for Cloud Light/Dark theme compatibility) */
+.stApp [data-testid="stButton"] button,
+.stApp [data-testid="stFormSubmitButton"] button,
+.stApp [data-testid="stForm"] [data-testid="stFormSubmitButton"] button,
+.stApp button[kind="primary"],
+.stApp button[kind="secondary"],
+.stApp button[kind="primaryFormSubmit"],
+.stApp button[kind="secondaryFormSubmit"],
+section[data-testid="stSidebar"] [data-testid="stButton"] button,
+section[data-testid="stSidebar"] button[kind="secondary"],
+section[data-testid="stSidebar"] button[kind="primary"],
+.stButton button,
+.stFormSubmitButton button {
     background: linear-gradient(135deg, var(--deep-teal) 0%, var(--primary-teal) 100%) !important;
+    background-color: var(--primary-teal) !important;
     color: var(--white) !important;
-    border: 1px solid var(--border-subtle) !important;
+    border: 1px solid rgba(85, 214, 194, 0.35) !important;
     border-radius: var(--radius-md) !important;
     font-weight: 600 !important;
     font-size: 0.92rem !important;
@@ -475,18 +513,46 @@ html, body, [class*="css"] {
     padding: 0.55rem 1.25rem !important;
     transition: all 0.25s ease !important;
     box-shadow: 0 2px 8px rgba(18, 59, 58, 0.4) !important;
+    min-height: 2.5rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
-.stButton > button:hover {
+.stApp [data-testid="stButton"] button:hover,
+.stApp [data-testid="stFormSubmitButton"] button:hover,
+.stApp [data-testid="stForm"] [data-testid="stFormSubmitButton"] button:hover,
+.stApp button[kind="primary"]:hover,
+.stApp button[kind="secondary"]:hover,
+.stApp button[kind="primaryFormSubmit"]:hover,
+.stApp button[kind="secondaryFormSubmit"]:hover,
+section[data-testid="stSidebar"] [data-testid="stButton"] button:hover,
+.stButton button:hover,
+.stFormSubmitButton button:hover {
     background: linear-gradient(135deg, var(--primary-teal) 0%, var(--primary-teal-hover) 100%) !important;
+    background-color: var(--primary-teal-hover) !important;
     border-color: var(--soft-cyan) !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 16px rgba(22, 140, 131, 0.35) !important;
     color: var(--white) !important;
 }
 
-.stButton > button:active {
+.stApp [data-testid="stButton"] button:active,
+.stApp [data-testid="stFormSubmitButton"] button:active,
+section[data-testid="stSidebar"] [data-testid="stButton"] button:active,
+.stButton button:active,
+.stFormSubmitButton button:active {
     transform: translateY(0) !important;
+}
+
+.stApp [data-testid="stButton"] button p,
+.stApp [data-testid="stButton"] button span,
+.stApp [data-testid="stFormSubmitButton"] button p,
+.stApp [data-testid="stFormSubmitButton"] button span,
+section[data-testid="stSidebar"] [data-testid="stButton"] button p,
+section[data-testid="stSidebar"] [data-testid="stButton"] button span,
+.stButton button p,
+.stFormSubmitButton button p {
+    color: var(--white) !important;
 }
 
 /* Secondary Button or Card Action */
@@ -504,21 +570,56 @@ html, body, [class*="css"] {
     box-shadow: var(--shadow-card) !important;
 }
 
-/* Text Input & Textarea */
+/* Text Input, Password Input, Textarea & Selectbox */
+[data-baseweb="input"],
+[data-baseweb="base-input"],
+[data-baseweb="textarea"],
+.stTextInput > div > div,
 .stTextInput > div > div > input,
 .stTextArea > div > div > textarea,
-.stSelectbox > div > div {
+.stSelectbox > div > div,
+.stNumberInput > div > div > input {
     background-color: #121c2d !important;
-    border: 1px solid var(--border-card) !important;
     color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+    border-color: rgba(148, 163, 184, 0.25) !important;
     border-radius: var(--radius-md) !important;
-    padding: 0.65rem 0.95rem !important;
     font-size: 0.92rem !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
+.stTextInput > div > div > input,
+.stTextArea > div > div > textarea {
+    padding: 0.65rem 0.95rem !important;
+}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder,
+input::placeholder,
+textarea::placeholder {
+    color: #94A3B8 !important;
+    -webkit-text-fill-color: #94A3B8 !important;
+    opacity: 1 !important;
+}
+
+/* Password visibility eye button */
+[data-testid="stTextInput"] button {
+    background-color: #121c2d !important;
+    color: #94A3B8 !important;
+    border: none !important;
+}
+[data-testid="stTextInput"] button svg {
+    fill: #94A3B8 !important;
+    color: #94A3B8 !important;
+}
+[data-testid="stTextInput"] button:hover svg {
+    fill: var(--soft-cyan) !important;
+    color: var(--soft-cyan) !important;
+}
+
 .stTextInput > div > div > input:focus,
-.stTextArea > div > div > textarea:focus {
+.stTextArea > div > div > textarea:focus,
+[data-baseweb="input"]:focus-within {
     border-color: var(--soft-cyan) !important;
     box-shadow: 0 0 0 2px rgba(85, 214, 194, 0.2) !important;
 }
@@ -586,19 +687,24 @@ html, body, [class*="css"] {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stRadio"] label span {
-    color: var(--text-muted) !important;
+[data-testid="stSidebar"] [data-testid="stRadio"] label span,
+[data-testid="stSidebar"] [data-testid="stRadio"] label p {
+    color: #CBD5E1 !important;
     font-weight: 500 !important;
     font-size: 0.92rem !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) span {
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) span,
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p,
+[data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] span,
+[data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] p {
     color: var(--white) !important;
     font-weight: 600 !important;
 }
 
-/* Hide default radio circle for cleaner navigation look if desired */
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child {
+/* Hide default radio circle for cleaner navigation look */
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child,
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label > div:first-of-type {
     display: none !important;
 }
 
